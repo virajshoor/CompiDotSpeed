@@ -1,0 +1,120 @@
+-- Pattern Matching in CompiDotSpeed
+-- The heart of functional programming!
+
+-- ==================== Basic Patterns ====================
+-- Match on values
+let describe_number = n -> match n
+  | 0 -> "zero"
+  | 1 -> "one"
+  | 2 -> "two"
+  | _ -> "many"
+
+say (describe_number 0)
+say (describe_number 1)
+say (describe_number 42)
+
+-- ==================== Guards ====================
+-- Add conditions to patterns
+let classify_temp = temp -> match temp
+  | t if t < 0 -> "freezing"
+  | t if t < 10 -> "cold"
+  | t if t < 20 -> "mild"
+  | t if t < 30 -> "warm"
+  | _ -> "hot"
+
+say (classify_temp (-5))
+say (classify_temp 15)
+say (classify_temp 35)
+
+-- ==================== List Patterns ====================
+-- Destructure lists
+
+fun sum_list list = match list
+  | [] -> 0
+  | [x, ..rest] -> x + sum_list rest
+
+fun first_elem list = match list
+  | [] -> None
+  | [x, ..rest] -> Some x
+
+fun list_length list = match list
+  | [] -> 0
+  | [_, ..rest] -> 1 + list_length rest
+
+let nums = [1, 2, 3, 4, 5]
+say ("sum: " ++ to_string (sum_list nums))
+say ("length: " ++ to_string (list_length nums))
+
+-- ==================== Tuple Patterns ====================
+-- Destructure tuples
+let swap = pair -> match pair
+  | (a, b) -> (b, a)
+
+let result = swap (1, 2)
+say ("swapped: " ++ to_string result)
+
+-- Nested patterns
+let deep = pair -> match pair
+  | ((a, b), (c, d)) -> a + b + c + d
+
+-- ==================== Option Patterns ====================
+-- Handle nullable values safely
+
+let safe_divide = (a, b) ->
+  if b == 0 then None
+  else Some (a / b)
+
+let display_result = result -> match result
+  | Some x -> "Result: " ++ to_string x
+  | None -> "Division by zero!"
+
+say (display_result (safe_divide (10, 2)))
+say (display_result (safe_divide (10, 0)))
+
+-- ==================== Nested Patterns ====================
+-- Patterns can nest arbitrarily deep
+
+let process = x -> match x
+  | Some (Ok value) -> "Got value: " ++ to_string value
+  | Some (Err msg) -> "Error: " ++ msg
+  | None -> "Nothing at all"
+
+-- ==================== Or Patterns ====================
+-- Match multiple patterns with the same body
+
+let is_weekend = day -> match day
+  | "Saturday" | "Sunday" -> true
+  | _ -> false
+
+say ("Is Saturday weekend? " ++ to_string (is_weekend "Saturday"))
+say ("Is Monday weekend? " ++ to_string (is_weekend "Monday"))
+
+-- ==================== Record Patterns ====================
+-- Destructure records
+
+let greet_person = person -> match person
+  | { name, age } if age >= 18 -> "Hello, " ++ name ++ "!"
+  | { name, .. } -> "Hi there, young " ++ name ++ "!"
+
+say (greet_person { name: "Alice", age: 25 })
+say (greet_person { name: "Bob", age: 10 })
+
+-- ==================== Constructor Patterns ====================
+-- Match on algebraic data types
+
+-- Imagine we have: type Shape = Circle Float | Rectangle Float Float
+-- fun area shape = match shape
+--   | Circle r -> 3.14159 * r * r
+--   | Rectangle w h -> w * h
+
+-- ==================== Exhaustiveness ====================
+-- The compiler warns if patterns aren't exhaustive!
+
+-- This would give a warning because Some is not handled:
+-- let bad = x -> match x
+--   | None -> "nothing"
+
+-- Always include all cases or use a wildcard:
+let good = x -> match x
+  | Some v -> "something"
+  | None -> "nothing"

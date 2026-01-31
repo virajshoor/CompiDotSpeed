@@ -1,0 +1,146 @@
+-- Data Structures in CompiDotSpeed
+-- Demonstrating algebraic data types and custom structures
+
+-- ==================== Sum Types (Enums) ====================
+-- Define types with multiple variants
+
+type Color =
+  | Red
+  | Green
+  | Blue
+  | RGB Int Int Int
+
+-- Using the type
+let my_color = Red
+let custom = RGB 128 64 255
+
+-- Pattern match on variants
+let to_hex = color -> match color
+  | Red -> "#FF0000"
+  | Green -> "#00FF00"
+  | Blue -> "#0000FF"
+  | RGB r g b -> "custom"  -- Would format as hex
+
+-- ==================== Recursive Types ====================
+-- Types that reference themselves
+
+type Tree[a] =
+  | Leaf a
+  | Branch (Tree[a]) (Tree[a])
+
+-- Build a tree
+let my_tree = Branch (Leaf 1) (Branch (Leaf 2) (Leaf 3))
+
+-- Tree operations
+fun tree_sum tree = match tree
+  | Leaf n -> n
+  | Branch left right -> tree_sum left + tree_sum right
+
+fun tree_height tree = match tree
+  | Leaf _ -> 1
+  | Branch left right ->
+      let lh = tree_height left
+      let rh = tree_height right
+      1 + if lh > rh then lh else rh
+
+-- ==================== Linked Lists ====================
+type MyList[a] =
+  | Nil
+  | Cons a (MyList[a])
+
+let my_list = Cons 1 (Cons 2 (Cons 3 Nil))
+
+fun my_length list = match list
+  | Nil -> 0
+  | Cons _ tail -> 1 + my_length tail
+
+-- ==================== Option Type ====================
+-- Already built in, but here's how it's defined:
+-- type Option[a] =
+--   | Some a
+--   | None
+
+-- Safe operations with Option
+let safe_head = list -> match list
+  | [] -> None
+  | [x, ..rest] -> Some x
+
+let safe_index = (list, i) ->
+  if i < 0 then None
+  else match list
+    | [] -> None
+    | [x, ..rest] -> if i == 0 then Some x else safe_index (rest, i - 1)
+
+-- ==================== Result Type ====================
+-- For error handling
+-- type Result[a, e] =
+--   | Ok a
+--   | Err e
+
+let parse_positive = s ->
+  if s == "0" then Ok 0
+  else if s == "1" then Ok 1
+  else Err ("Cannot parse: " ++ s)
+
+let handle_result = result -> match result
+  | Ok value -> "Success: " ++ to_string value
+  | Err msg -> "Error: " ++ msg
+
+say (handle_result (parse_positive "1"))
+say (handle_result (parse_positive "x"))
+
+-- ==================== Records as Products ====================
+type Person = {
+  name: String,
+  age: Int,
+  email: Option[String]
+}
+
+let alice = {
+  name: "Alice",
+  age: 30,
+  email: Some "alice@example.com"
+}
+
+let bob = {
+  name: "Bob",
+  age: 25,
+  email: None
+}
+
+-- Access fields
+say alice.name
+say (to_string alice.age)
+
+-- Record update syntax
+let older_alice = { alice | age: 31 }
+
+-- ==================== Generic Structures ====================
+type Pair[a, b] = {
+  first: a,
+  second: b
+}
+
+let pair = { first: 1, second: "hello" }
+
+-- ==================== Expression Problem Solution ====================
+-- Add operations without modifying types
+
+type Expr =
+  | Num Int
+  | Add Expr Expr
+  | Mul Expr Expr
+
+fun eval expr = match expr
+  | Num n -> n
+  | Add a b -> eval a + eval b
+  | Mul a b -> eval a * eval b
+
+fun to_str expr = match expr
+  | Num n -> to_string n
+  | Add a b -> "(" ++ to_str a ++ " + " ++ to_str b ++ ")"
+  | Mul a b -> "(" ++ to_str a ++ " * " ++ to_str b ++ ")"
+
+let my_expr = Add (Num 1) (Mul (Num 2) (Num 3))
+say (to_str my_expr)
+say ("= " ++ to_string (eval my_expr))

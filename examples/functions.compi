@@ -1,0 +1,87 @@
+-- Functions in CompiDotSpeed
+-- Demonstrating lambdas, named functions, and higher-order functions
+
+-- ==================== Lambda Functions ====================
+-- Simple lambda (anonymous function)
+let double = x -> x * 2
+let add = x -> y -> x + y  -- Curried function
+
+say ("double 5 = " ++ to_string (double 5))
+say ("add 3 4 = " ++ to_string (add 3 4))
+
+-- Partial application
+let add10 = add 10
+say ("add10 5 = " ++ to_string (add10 5))
+
+-- ==================== Named Functions ====================
+-- Use 'fun' for recursive functions
+fun factorial n =
+  if n <= 1 then 1
+  else n * factorial (n - 1)
+
+fun fib n = match n
+  | 0 -> 0
+  | 1 -> 1
+  | n -> fib (n - 1) + fib (n - 2)
+
+say ("factorial 5 = " ++ to_string (factorial 5))
+say ("fib 10 = " ++ to_string (fib 10))
+
+-- ==================== Higher-Order Functions ====================
+-- Functions that take functions as arguments
+
+-- Map: apply a function to each element
+let nums = [1, 2, 3, 4, 5]
+let squared = [x * x | x <- nums]  -- List comprehension
+say ("squares: " ++ to_string squared)
+
+-- Filter: keep elements matching a condition
+let evens = [x | x <- nums, x % 2 == 0]
+say ("evens: " ++ to_string evens)
+
+-- ==================== Function Composition ====================
+-- Combine functions elegantly
+
+let triple = x -> x * 3
+let addOne = x -> x + 1
+
+-- Using composition (mentally: first triple, then addOne)
+let tripleAddOne = x -> addOne (triple x)
+say ("tripleAddOne 5 = " ++ to_string (tripleAddOne 5))
+
+-- ==================== Pipeline Operator ====================
+-- Chain operations left-to-right (how you read!)
+
+let result = 5 |> double |> addOne |> triple
+say ("5 |> double |> addOne |> triple = " ++ to_string result)
+
+-- More complex pipeline
+let numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+-- This would be: filter, then map, then sum
+-- numbers |> filter isEven |> map square |> sum
+
+-- ==================== Closures ====================
+-- Functions capture their environment
+
+let makeCounter = start ->
+  let count = start
+  () -> count + 1
+
+-- Each call "remembers" its own count
+let counter = makeCounter 0
+-- counter ()  -- Would return 1
+-- counter ()  -- Would return 2
+
+-- ==================== Pattern Matching in Functions ====================
+fun describe x = match x
+  | 0 -> "zero"
+  | 1 -> "one"
+  | n if n < 0 -> "negative"
+  | n if n > 100 -> "big"
+  | _ -> "some positive number"
+
+say (describe 0)
+say (describe 1)
+say (describe (-5))
+say (describe 999)
+say (describe 42)

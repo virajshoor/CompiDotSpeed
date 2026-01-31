@@ -1,0 +1,20 @@
+-- FizzBuzz in CompiDotSpeed
+-- A classic programming exercise
+
+-- The FizzBuzz function
+fun fizzbuzz n =
+  let divisible_by = d -> n % d == 0
+  if divisible_by 15 then "FizzBuzz"
+  else if divisible_by 3 then "Fizz"
+  else if divisible_by 5 then "Buzz"
+  else to_string n
+
+-- Run FizzBuzz for 1 to 20
+fun run_fizzbuzz n =
+  if n <= 20 then
+    let _ = say (fizzbuzz n)
+    run_fizzbuzz (n + 1)
+  else
+    ()
+
+run_fizzbuzz 1

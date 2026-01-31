@@ -1,0 +1,4 @@
+-- Hello World in CompiDotSpeed
+-- The simplest program: just say something!
+
+say "Hello, World!"

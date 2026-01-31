@@ -1,0 +1,83 @@
+-- Basic CompiDotSpeed Examples
+-- Demonstrating the fundamental features of the language
+
+-- ==================== Variables ====================
+-- Variables are immutable by default
+let greeting = "Hello"
+let name = "World"
+let message = greeting ++ ", " ++ name ++ "!"
+
+say message
+
+-- Numbers and arithmetic
+let x = 42
+let y = 10
+let sum = x + y
+let product = x * y
+let power = 2 ** 10
+
+say ("Sum: " ++ to_string sum)
+say ("Product: " ++ to_string product)
+say ("2^10 = " ++ to_string power)
+
+-- ==================== Conditionals ====================
+-- Everything is an expression!
+let max_value = if x > y then x else y
+say ("Max of " ++ to_string x ++ " and " ++ to_string y ++ " is " ++ to_string max_value)
+
+-- Multiple conditions
+let grade = 85
+let letter =
+  if grade >= 90 then "A"
+  else if grade >= 80 then "B"
+  else if grade >= 70 then "C"
+  else if grade >= 60 then "D"
+  else "F"
+
+say ("Grade: " ++ letter)
+
+-- ==================== Lists ====================
+let numbers = [1, 2, 3, 4, 5]
+let more_numbers = 0 :: numbers  -- cons: prepend to list
+let combined = numbers ++ [6, 7, 8]  -- concatenation
+
+say ("Numbers: " ++ to_string numbers)
+say ("With zero: " ++ to_string more_numbers)
+say ("Combined: " ++ to_string combined)
+
+-- ==================== Tuples ====================
+let point = (10, 20)
+let person = ("Alice", 30, "alice@example.com")
+
+-- Destructuring
+let (px, py) = point
+say ("Point x=" ++ to_string px ++ ", y=" ++ to_string py)
+
+-- ==================== Records ====================
+let user = { name: "Bob", age: 25 }
+say ("User: " ++ user.name ++ ", age " ++ to_string user.age)
+
+-- ==================== Options ====================
+-- Use Option instead of null!
+let maybe_value = Some 42
+let no_value = None
+
+let result = match maybe_value
+  | Some x -> "Got: " ++ to_string x
+  | None -> "Nothing"
+
+say result
+
+-- ==================== Friendly Operators ====================
+-- Use 'and', 'or', 'not' instead of symbols
+let a = true
+let b = false
+
+let both = a and b
+let either = a or b
+let neither = not (a or b)
+let same = a is a
+let different = a isnt b
+
+say ("true and false = " ++ to_string both)
+say ("true or false = " ++ to_string either)
